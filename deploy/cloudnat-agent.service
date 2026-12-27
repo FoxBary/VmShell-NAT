@@ -1,0 +1,16 @@
+[Unit]
+Description=CloudNAT signed policy sync
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cloudnat -config /etc/cloudnat/node.json -pull /etc/cloudnat/link.json -apply
+StateDirectory=cloudnat-agent
+StateDirectoryMode=0700
+TimeoutStartSec=50
+CapabilityBoundingSet=CAP_NET_ADMIN
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077

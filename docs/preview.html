@@ -1,0 +1,443 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudNAT Demo</title><p>本地演示数据</p><style>
+.cn{font:14px/1.6 system-ui;color:#172c46;background:#f3f6fa;padding:22px;border-radius:18px}
+.cn header{padding:20px 26px;border-radius:14px;background:linear-gradient(105deg,#10253e,#174c68);color:white}
+.cn h2{font:600 25px system-ui;color:white;margin:5px 0}.cn small{color:#66e4d4;letter-spacing:2px}
+.cn .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;margin:16px 0}
+.cn article,.cn section{background:white;border:1px solid #dce6ee;border-radius:13px;padding:16px;overflow:auto;margin-bottom:8px}
+.cn strong{display:block;font-size:26px;color:var(--c)}.cn h3{font-size:16px}
+.cn table{width:100%;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cn th,.cn td{padding:10px;border-bottom:1px solid #e9eef4}.cn th{background:#f5f8fc}.cn code{color:#146482}
+.cn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;align-items:end;margin:12px 0}
+.cn-grid label{font-size:12px;color:#45617a}.cn-grid input,.cn-grid select,.cn-grid button{box-sizing:border-box;width:100%;display:block;border:1px solid #cddce6;border-radius:7px;height:36px;background:white;margin-top:5px;padding:6px 10px;font:14px system-ui}
+.cn-grid button{background:#087a72;color:white;cursor:pointer}.cn-grid button:disabled{opacity:.6;cursor:default}
+.cn-network{margin:15px 0;padding:16px;background:#f3f8fc;border:1px solid #dce7f0;border-radius:12px}
+.cn-network summary{cursor:pointer;color:#1b5679;font-weight:600}.cn-network button{border:none;background:#175889;color:white;font-size:13px;border-radius:7px;padding:9px 16px;cursor:pointer}
+.cn-network button:disabled{opacity:.55}.cn-network .cn-review{margin-top:12px;border-left:4px solid #c58923}.cn-network h4{color:#365d79;margin-bottom:0}
+
+.cn{container-type:inline-size;font-size:13px;font-variant-numeric:tabular-nums}
+.cn .cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.cn .cards article{border-top:3px solid var(--c);padding:12px;margin:0;font-size:12px;color:#364c64;background:linear-gradient(120deg,#fff,color-mix(in srgb,var(--c) 6%,white))}
+.cn .cards strong{font:650 24px/1.25 system-ui;margin-top:8px}
+.cn .cn-cap{display:grid;grid-template-columns:110px 1fr auto 100px;align-items:center;gap:16px;padding:9px 0;border-top:1px solid #edf2f7}
+.cn .cn-cap meter{width:100%;height:17px}
+.cn .cn-cap b{color:#057555;text-align:right}
+@container(max-width:1080px){.cn .cards{grid-template-columns:repeat(4,1fr)}}
+@container(max-width:680px){.cn .cards,.cn .cn-cap{grid-template-columns:repeat(2,1fr)}.cn .cn-cap span{grid-column:1/-1}.cn .cn-cap b{grid-area:1/2}.cn .cn-cap meter{grid-column:1/-1}}
+.cn .cn-live{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;background:white;border:1px solid #dce6ee;border-radius:12px}
+.cn .cn-live output{display:inline;margin-right:auto;color:#087966;font-weight:600;font-size:12px}
+.cn .cn-live output[data-error]{color:#b33645}
+.cn .cn-live button,.cn .cn-live select{font:inherit;padding:6px 10px;border-radius:8px;margin:0;width:auto}
+.cn .cn-live select{background:#f2f6fb;color:#294863;border:1px solid #cfdceb}
+</style>
+<div class="cn">
+<header><small>VMSHELL / CLOUDNAT</small><h2>网络资源中心</h2>当前权限 · 只读审计　端口分配与服务状态 · 显示控制端配置，节点生效情况须单独核验</header>
+<style>
+.cn [hidden]{display:none!important}
+.cn .cn-shell{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;margin-top:16px}
+.cn .cn-rail{align-self:start;position:sticky;top:64px;background:#122c45;border-radius:14px;padding:10px}
+.cn .cn-rail a{display:flex;align-items:center;padding:11px;gap:10px;color:#d4e5f4;text-decoration:none;border-radius:8px;margin:3px 0;white-space:nowrap}
+.cn .cn-rail a:hover{background:#203f59}
+.cn .cn-rail [aria-current]{background:#146d72;color:white;font-weight:650;box-shadow:inset 3px 0 #53e3c2}
+.cn .cn-rail span{font-size:16px}
+.cn .cn-shell h3{margin:4px 0 14px}
+.cn .cn-shell .cards{margin-top:0}
+.cn .cn-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:#355573}
+.cn .cn-tools :is(select,input,button){font:inherit;padding:7px 10px;color:#173e58;border:1px solid #bfcedc;border-radius:8px;background:white;min-width:0;max-width:100%;box-sizing:border-box}
+.cn .cn-tools input{flex:1 1 190px}
+.cn .cn-tools button{cursor:pointer}
+.cn .cn-tools output{color:#08766c;font-weight:600}
+.cn .cn-scroll{overflow-x:auto}
+.cn .cn-scroll tbody tr:hover{background:#f3fafe}
+.cn .cn-state{color:#087156;background:#e5f8f1;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.cn [data-state=suspended] .cn-state{background:#fff3de;color:#984e07}
+.cn [data-state=retired] .cn-state{background:#f4edff;color:#663b90}
+.cn .cn-dirty{font-size:12px;background:#fff3de;padding:6px 10px;color:#804500;border-radius:8px;margin-bottom:12px}
+.cn .cn-rail a:focus-visible,.cn .cn-tools :focus-visible{outline:3px solid #26b6ce;outline-offset:2px}
+@container(max-width:1250px){.cn .cn-shell .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container(max-width:850px){.cn .cn-shell{display:block}.cn .cn-rail{position:static;display:flex;overflow:auto;margin-bottom:12px;padding:5px}.cn .cn-rail a{padding:7px 10px}}
+@container(max-width:550px){.cn .cn-shell .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cn .cn-shell h3{font-size:14px;overflow-wrap:anywhere}.cn .cn-grid{grid-template-columns:1fr}.cn .cn-grid label,.cn fieldset{min-width:0}.cn .cn-network{padding:9px}}
+</style>
+<div class="cn-shell">
+<noscript><style>.cn .cn-shell{display:block}.cn .cn-rail{display:none}</style></noscript>
+<nav class="cn-rail" aria-label="CloudNAT 管理">
+<a href="#cloudnat-overview" data-page="overview"><span aria-hidden="true">📊</span>资源概览</a>
+<a href="#cloudnat-leases" data-page="leases"><span aria-hidden="true">🔌</span>端口与租约</a>
+<a href="#cloudnat-monitor" data-page="monitor"><span aria-hidden="true">📈</span>监控告警</a>
+<a href="#cloudnat-packages" data-page="packages"><span aria-hidden="true">📦</span>产品套餐</a>
+<a href="#cloudnat-settings" data-page="settings"><span aria-hidden="true">🛡️</span>策略与安全</a>
+<a href="#cloudnat-network" data-page="network"><span aria-hidden="true">🌐</span>网络部署</a>
+<a href="#cloudnat-tasks" data-page="tasks"><span aria-hidden="true">📋</span>任务队列</a>
+<a href="#cloudnat-mail" data-page="mail"><span aria-hidden="true">✉️</span>邮件通知</a>
+<a href="#cloudnat-audit" data-page="audit"><span aria-hidden="true">🕒</span>操作审计</a>
+</nav>
+<div style="min-width:0">
+<div class="cn-dirty" hidden role="status">有未提交的修改，切换分区会保留输入。提交表单或刷新会重载整个页面。</div>
+<div class="cn-tools" data-toolbar hidden>
+<label>节点 <select data-node-filter><option value="">全部节点</option>
+<option>cn01</option></select></label>
+<input type="search" data-search aria-label="查找租约" placeholder="服务、客户、VMID、IP 或端口">
+<select data-state-filter aria-label="租约状态"><option value="">全部状态</option><option value="active">运行中</option><option value="suspended">已暂停</option><option value="retired">回收隔离</option></select>
+<button type="button" data-clear>重置</button>
+<output aria-live="polite"></output>
+</div>
+<div data-view="overview">
+<div class="cn-live">
+<output aria-live="polite">📊 数据时间 18:36:42 UTC</output>
+<label>刷新间隔 <select data-interval><option value="0">手动</option><option value="15">15 秒</option><option value="30" selected>30 秒</option><option value="60">60 秒</option></select></label>
+<button type="button" data-refresh>↻ 刷新概览</button>
+</div>
+<div data-cn-summary data-sampled="18:36:42">
+<div class="cards">
+<article style="--c:#315ab9">🖥️ 计算节点<strong>1</strong></article>
+<article style="--c:#12779a">🌐 公网 IPv4<strong>2</strong></article>
+<article style="--c:#087966">🟢 活动租约<strong>3</strong></article>
+<article style="--c:#584aac">🔌 业务端口<strong>4,000</strong></article>
+<article style="--c:#057555">📦 可售端口组<strong>46</strong></article>
+<article style="--c:#965607">⏸️ 暂停服务<strong>1</strong></article>
+<article style="--c:#834196">⏳ 回收隔离<strong>0</strong></article>
+<article style="--c:#b33645">📡 同步待核验<strong>1</strong></article>
+</div>
+<section><h3>端口库存 · 按节点查看</h3>
+<div class="cn-cap"><a data-jump="cn01" href="#cn-cn01">cn01</a>
+<meter aria-label="cn01 端口组占用" min="0" max="50" value="4"></meter>
+<span>占用 4 / 50　开通预留 0　保留组 0　销售上限 50</span>
+<b>可售 46 组</b></div>
+</section>
+<section><h3>节点运行状态 · UTC</h3>
+<table><thead><tr><th>节点</th><th>规则回执</th><th>已应用 / 目标</th><th>最近成功</th><th>采样时间</th><th>CPU</th><th>内存</th><th>连接跟踪</th><th>↓ 入 / ↑ 出 · Mbps</th><th>近 24 次 CPU</th></tr></thead>
+<tbody>
+<tr><td><a href="#cn-cn01" data-jump="cn01" data-destination="monitor">cn01</a></td>
+<td style="color:#b33645">等待同步</td>
+<td>0 / 7</td>
+<td>—</td>
+<td>未采样 </td>
+<td style="color:#334960">—</td>
+<td style="color:#334960">—</td>
+<td style="color:#334960">—</td>
+<td>— / —</td>
+<td>
+—</td></tr>
+</tbody></table></section></div>
+</div><section data-view="packages">
+<h3>📦 多入口库存对照</h3>
+<label>产品 <select data-capacity-product><option value="">全部产品</option>
+<option value="101">#101</option></select></label> · <output data-capacity-total>各套餐共享库存，请勿相加</output>
+<p>按当前库存试算下一笔新订单，不锁定资源。SSH 独立分配，实际交付以节点回执为准。</p>
+<div class="cn-scroll"><table><thead><tr><th>节点 / 入口</th><th>套餐</th><th>剩余组数</th><th>SSH</th><th>业务端口</th><th>出口</th><th>状态</th></tr></thead><tbody>
+<tr data-capacity-node="cn01" data-product="101" data-qty="46">
+<td><a href="#cloudnat-packages" data-jump="cn01" data-destination="packages">cn01</a> · 203.0.113.10</td>
+<td>#101 WHMCS #101</td><td><b>46</b></td>
+<td>3005</td><td>14000 – 14999</td>
+<td>203.0.113.20</td>
+<td style="color:#985508">⚠ 回执待核对</td></tr>
+</tbody></table></div></section>
+<section data-node="cn01" id="cn-cn01"><h3>cn01 · 入口 203.0.113.10 → 出口 203.0.113.20</h3>
+<p><b>等待同步</b> · 目标版本 7 · 已确认 0 · 最近成功 —</p>
+<p>10.100.1.0/24 · 每组 1000 个 TCP / UDP 端口 · 独立 SSH</p>
+<div data-view="monitor"><details class="cn-network" open>
+<summary>📈 节点监控 · 尚未采样 · 等待 Agent 上报</summary>
+<p>Agent 版本未知 · 关闭业务端口 缺少近期回执</p>
+<div>节点整体数据，非客户计费流量。空值表示缺少可用样本。</div>
+</details>
+
+</div>
+<div data-view="packages"><details class="cn-network"><summary>📦 WHMCS 产品套餐 · 1 个产品</summary>
+<p>同类出口的产品共享端口组，库存不可相加。更改仅影响新开通，已有套餐保持原配额并受节点策略限制。单个客户独占一整组，未售端口不转发。流量按 UTC 自然月累计，仅依据有效采样限速，跨月自动恢复。</p>
+<article>
+<b>#101 · WHMCS #101　可售 46 台</b>
+<form method="post">
+<fieldset disabled style="border:0;padding:0">
+<input type="hidden" name="cn_policy" value="cn01">
+<input type="hidden" name="cn_version" value="7">
+<input type="hidden" name="cn_admin_token" value="">
+<input type="hidden" name="product" value="101">
+<div class="cn-grid">
+<label>套餐名称<input name="name" required value="WHMCS #101"></label>
+<label>上下行各 Mbps · 0 不限<input type="number" required min="0" max="10000" name="mbps" value="0"></label>
+<label>超额 Mbps · 0 仅提醒<input type="number" required min="0" max="10000" name="overageMbps" value="0"></label>
+<label>月流量 GiB · 0 不限<input type="number" required min="0" max="1000000" name="trafficGiB" value="0"></label>
+<label>业务端口数<input type="number" required min="1" max="1000" name="ports" value="1000"></label>
+<label>IPv6 数量<input type="number" required min="0" max="16" name="ipv6" value="0"></label>
+<label>映射上限<input type="number" required min="0" max="64" name="maps" value="64"></label>
+<label>销售上限 · 0 停售<input type="number" required min="0" max="50" name="limit" value="50"></label>
+<button name="cn_action" value="plan">保存套餐</button>
+<button name="cn_action" value="reset-plan" formnovalidate>恢复节点默认值</button>
+</div></fieldset></form></article>
+</details>
+</div>
+<div data-view="settings"><details class="cn-network" >
+<summary>🛠️ 新租约分配 · 开放 · 等待 0 项</summary>
+<p>暂停仅阻止新分配，不会从 WHMCS 商店下架产品，也不会中断已有客户。恢复前须收到最新规则回执。</p>
+</details>
+<details open>
+<summary style="cursor:pointer;font-weight:600;color:#206384">⚙️ 节点参数 · cn01</summary>
+<p>WHMCS 服务器 #7 · 产品 101 · SSH 3001–3050 · 业务 10000–59999 · 预留 无</p>
+<form method="post">
+<fieldset disabled style="border:0;padding:0">
+<input type="hidden" name="cn_policy" value="cn01">
+<input type="hidden" name="cn_version" value="7">
+<input type="hidden" name="cn_admin_token" value="">
+<div class="cn-grid">
+<label>客户 SSH 内部端口<input type="number" required name="guestSSH" min="1" max="65535" value="22"></label>
+<label>每户自定义映射上限<input type="number" required name="maxMaps" min="0" max="64" value="64"></label>
+<label>回收隔离（小时）<input type="number" required name="quarantineHours" min="1" max="65535" value="72"></label>
+<label>回执有效期（秒）<input type="number" required name="receiptTTL" min="60" max="3600" value="300"></label>
+<label>可用端口组数上限<input type="number" required name="salesLimit" min="0" max="50" value="50"></label>
+<label>业务协议<select name="protocol"><option value="both" selected>TCP + UDP</option><option value="tcp" >TCP</option><option value="udp" >UDP</option></select></label>
+<label>客户自定义映射<select name="custom"><option value="1" selected>允许</option><option value="0" >关闭</option></select></label>
+<button type="submit">仅预览</button>
+</div></fieldset></form>
+<p>上限设为 0 可暂停新分配。隔离期仅应用于后续终止的服务。端口池和地址变更需迁移。</p>
+</details>
+<details class="cn-network"><summary>🌐 IPv6 地址池 · 可用 0 / 0 · 每户 0</summary>
+<p>仅管理预留库存，不写入网卡或路由。整表保存，移除地址前须确认无占用。每户设为 0 可关闭新分配。</p>
+<form method="post"><fieldset disabled style="border:0;padding:0">
+<input type="hidden" name="cn_policy" value="cn01">
+<input type="hidden" name="cn_version" value="7">
+<input type="hidden" name="cn_admin_token" value="">
+<textarea aria-label="IPv6 地址清单" style="width:100%;font:13px monospace" name="addresses" rows="6" placeholder="每行一个 IPv6 地址"></textarea>
+<label>每户预留 <input type="number" name="quota" required min="0" max="16" value="0"></label>
+<button name="cn_action" value="ipv6">保存 IPv6 清单</button>
+</fieldset></form>
+</details>
+<details class="cn-network"><summary>🛡️ 转发防护 · 0 条黑名单 · SMTP 25 限制</summary>
+<p>仅作用于此节点客户 IPv4 转发。黑名单双向优先于客户白名单。每行一个 IPv4 或 CIDR，最多 512 条，保存后完整替换。</p>
+<form method="post"><fieldset disabled style="border:0">
+<input type="hidden" name="cn_policy" value="cn01">
+<input type="hidden" name="cn_version" value="7">
+<input type="hidden" name="cn_admin_token" value="">
+<textarea name="deny" rows="5" style="width:100%" aria-label="双向黑名单"></textarea>
+<select name="smtp" aria-label="客户 TCP 25 出站策略"><option value="1">阻止客户主动连接 TCP 25</option><option value="0" >允许 TCP 25 出站</option></select>
+<button name="cn_action" value="guard">保存转发策略</button>
+</fieldset></form></details>
+</div>
+<div data-view="network"><details class="cn-network" open>
+<summary>🌐 地址池与部署参数 · 预览后提交</summary>
+<form method="post">
+<input type="hidden" name="cn_policy" value="cn01"><input type="hidden" name="cn_version" value="7"><input type="hidden" name="cn_admin_token" value=""><fieldset disabled style="border:0;padding:0">
+<h4>网络与产品</h4>
+<div class="cn-grid">
+<label>WHMCS 服务器 ID<input required type="number" name="config[server]" value="7"></label>
+<label>产品 ID 列表<input required type="text" name="config[products]" value="101"></label>
+<label>入口 IPv4<input required type="text" name="config[ingress]" value="203.0.113.10"></label>
+<label>出口 IPv4<input required type="text" name="config[egress]" value="203.0.113.20"></label>
+<label>客户私网 /24<input required type="text" name="config[subnet]" value="10.100.1.0/24"></label>
+<label>SSH 起始端口<input required type="number" name="config[sshStart]" value="3001"></label>
+<label>业务起始端口<input required type="number" name="config[start]" value="10000"></label>
+<label>每户业务端口数<input required type="number" name="config[size]" value="1000"></label>
+<label>端口组数量<input required type="number" name="config[slots]" value="50"></label>
+<label>保留端口列表<input  type="text" name="config[reserved]" value=""></label>
+</div>
+<h4>节点同步</h4>
+<p>未导入 deployment.json，暂时只显示网络参数。</p><div class="cn-grid">
+</div>
+<button name="cn_action" value="preview">预览变更影响</button>
+</fieldset></form>
+</details>
+</div>
+<div data-view="leases" class="cn-scroll">
+<table><tr><th>服务</th><th>客户</th><th>VMID</th><th>内网 IPv4</th><th>SSH</th><th>业务端口</th><th>本月双向流量 · GiB</th><th>自定义</th><th>状态</th></tr>
+<tr data-state="active" data-first="10000" data-last="10999"><td>#1</td><td>#1</td><td>未绑定</td><td>10.100.1.2</td><td>3001</td><td><code>10000 – 10999</code></td><td>未采样</td><td>1</td><td><span class="cn-state">运行中</span></td></tr>
+<tr data-state="active" data-first="11000" data-last="11999"><td>#2</td><td>#2</td><td>未绑定</td><td>10.100.1.3</td><td>3002</td><td><code>11000 – 11999</code></td><td>未采样</td><td>0</td><td><span class="cn-state">运行中</span></td></tr>
+<tr data-state="suspended" data-first="12000" data-last="12999"><td>#3</td><td>#3</td><td>未绑定</td><td>10.100.1.4</td><td>3003</td><td><code>12000 – 12999</code></td><td>未采样</td><td>0</td><td><span class="cn-state">已暂停</span></td></tr>
+<tr data-state="active" data-first="13000" data-last="13999"><td>#4</td><td>#4</td><td>未绑定</td><td>10.100.1.5</td><td>3004</td><td><code>13000 – 13999</code></td><td>未采样</td><td>0</td><td><span class="cn-state">运行中</span></td></tr>
+</table></div></section>
+<div data-view="tasks"><section><h3>📋 自动化任务 · UTC</h3>
+<div>优先显示未完成任务，最多 100 条。节点回执不代表公网可达。重试仅更新 NAT 租约，不重复创建虚拟机或扣费。</div>
+<p>暂无 WHMCS 自动化任务</p></section>
+</div>
+<div data-view="mail"><section><h3>📧 通知中心 · 关闭</h3>
+<p>通过 WHMCS 邮件接口投递。已接受不代表已到达收件箱。仅展示最近 40 条记录。</p>
+<details class="cn-network"><summary>中英文邮件模板 · 18 类</summary>
+<div>⏸️ 节点暂停新分配 · New Allocations Paused</div>
+<div>▶️ 节点恢复新分配 · New Allocations Resumed</div>
+<div>🚦 流量超额限速已生效 · Quota Speed Limit Applied</div>
+<div>⚡ 套餐带宽已恢复 · Plan Speed Restored</div>
+<div>📶 月流量已达 80% · Traffic at 80%</div>
+<div>⚠️ 月流量额度已用完 · Monthly Traffic Limit Reached</div>
+<div>📦 服务套餐已变更 · Service Plan Updated</div>
+<div>🚀 服务开通 · Service Provisioned</div>
+<div>✅ 服务恢复 · Service Restored</div>
+<div>⏸ 服务暂停 · Service Suspended</div>
+<div>📦 服务终止 · Service Terminated</div>
+<div>🔌 端口映射更新 · Port Mapping Updated</div>
+<div>🔐 SSH 来源变更 · SSH Access Updated</div>
+<div>⚠️ 任务需要复核 · Job Requires Review</div>
+<div>🔴 节点异常 · Node Alert</div>
+<div>🟢 节点恢复 · Node Recovered</div>
+<div>📊 每日运营报告 · Daily Operations</div>
+<div>📈 月度运营报告 · Monthly Operations</div>
+</details>
+<table><tr><th>编号</th><th>通知</th><th>对象</th><th>状态</th><th>尝试</th><th>登记时间 UTC</th></tr>
+<tr><td>#1</td><td>端口映射更新</td>
+<td>服务 #1</td>
+<td>待发送</td><td>0</td><td>2026-12-27 18:36:42</td></tr>
+</table></section>
+</div>
+<div data-view="audit">
+<section>
+<h3>🔎 历史端口归属 · UTC</h3>
+<p>入口依据规则回执。出口依据单独启用的连接采样。成功回执表示节点已应用规则，不证明发生过连接。</p>
+<form method="post" data-trace>
+<input type="hidden" name="cn_admin_token" value="">
+<div class="cn-grid">
+<label>公网 IPv4<input name="trace_ip" required maxlength="15" value="" placeholder="203.0.113.10"></label>
+<label>端口<input name="trace_port" type="number" min="1" max="65535" required value=""></label>
+<label>协议<select name="trace_proto"><option value="tcp">TCP</option><option value="udp" >UDP</option></select></label>
+<label>时间 · UTC<input name="trace_at" required value="2026-12-27 18:36:42" placeholder="YYYY-MM-DD HH:MM:SS"></label>
+<button name="cn_trace" value="1" disabled>查询归属</button>
+</div></form>
+</section>
+<section><h3>管理员请求 · 最近 100 条 · UTC</h3>
+<div class="cn-tools" data-audit-tools hidden>
+<input type="search" aria-label="筛选管理员操作" placeholder="管理员编号、节点、任务或动作">
+<select aria-label="按结果筛选"><option value="">全部结果</option>
+<option value="started">待核实</option><option value="denied">权限拒绝</option><option value="csrf">令牌无效</option><option value="accepted">请求已处理</option><option value="failed">处理失败</option></select><output aria-live="polite"></output></div>
+<table><tr><th>时间</th><th>管理员</th><th>角色</th><th>动作</th><th>目标</th><th>结果</th></tr>
+</table></section>
+<section><h3>近期操作 · 最近 100 条 · UTC</h3>
+<div>2026-12-27 18:36:42 · #1 · client/1 · map</div>
+<div>2026-12-27 18:36:42 · #3 · whmcs · suspended</div>
+<div>2026-12-27 18:36:42 · #4 · whmcs · allocate</div>
+<div>2026-12-27 18:36:42 · #3 · whmcs · allocate</div>
+<div>2026-12-27 18:36:42 · #2 · whmcs · allocate</div>
+<div>2026-12-27 18:36:42 · #1 · whmcs · allocate</div>
+</section></div></div></div>
+<script>
+(()=>{
+ const root=document.currentScript.closest('.cn');
+ const one=q=>root.querySelector(q),all=q=>Array.from(root.querySelectorAll(q));
+ const links=all('[data-page]'),nodes=all('[data-node]'),toolbar=one('[data-toolbar]');
+ const picker=one('[data-node-filter]'),query=one('[data-search]'),state=one('[data-state-filter]');
+ const product=one('[data-capacity-product]');
+ function capacity(){
+   if(!product)return;
+   let total=0;
+   all('[data-capacity-node]').forEach(row=>{
+     row.hidden=!!picker.value && picker.value!==row.dataset.capacityNode ||
+       !!product.value && product.value!==row.dataset.product;
+     if(!row.hidden)total+=Number(row.dataset.qty);
+   });
+   one('[data-capacity-total]').textContent=product.value?'该产品剩余 '+total+' 组':'各套餐共享库存，请勿相加';
+ }
+ if(product)product.onchange=capacity;
+ const valid=id=>links.some(a=>a.dataset.page===id);
+ const topup=one('[data-topup-filter]');
+ if(topup)topup.oninput=()=>all('[data-credit]').forEach(row=>row.hidden=!row.textContent.includes(topup.value.trim()));
+ const audit=one('[data-audit-tools]');
+ const auditText=audit.querySelector('input'),auditResult=audit.querySelector('select');
+ function filterAudit(){
+   let shown=0;
+   const needle=auditText.value.trim().toLowerCase();
+   all('[data-result]').forEach(row=>{
+     row.hidden=(auditResult.value!=='' && row.dataset.result!==auditResult.value) ||
+       !row.textContent.toLowerCase().includes(needle);
+     if(!row.hidden)shown++;
+   });
+   audit.querySelector('output').textContent=shown+' 条记录';
+ }
+ auditText.oninput=auditResult.onchange=filterAudit;
+ filterAudit();audit.hidden=false;
+ let active='overview';
+ function render(){
+   capacity();
+   const resource=['monitor','packages','network','settings','leases'].includes(active);
+   const leases=active==='leases';
+   toolbar.hidden=!resource;
+   query.hidden=state.hidden=!leases;
+   links.forEach(a=>{
+     if(a.dataset.page===active)a.setAttribute('aria-current','page');
+     else a.removeAttribute('aria-current');
+   });
+   all('[data-view]').forEach(v=>v.hidden=v.dataset.view!==active);
+   const text=query.value.trim().toLowerCase();
+   let count=0;
+   nodes.forEach(n=>{
+     n.hidden=!resource || !!picker.value && n.dataset.node!==picker.value;
+     if(n.hidden)return;
+     if(!leases){count++;return}
+     let matches=0;
+     for(const row of n.querySelectorAll('tr[data-state]')){
+       const port=/^[0-9]{1,5}$/.test(text) && +text>=+row.dataset.first && +text<=+row.dataset.last;
+       const hit=port || Array.from(row.cells).slice(0,5).some(cell=>cell.textContent.toLowerCase().includes(text));
+       row.hidden=!hit || !!state.value && state.value!==row.dataset.state;
+       if(!row.hidden)matches++;
+     }
+     n.hidden=!matches;
+     count+=matches;
+   });
+   one('[data-toolbar] output').textContent=count+(leases?' 条租约':' 个节点');
+ }
+ function page(id){
+   active=valid(id)?id:'overview';schedule();
+   render();
+ }
+ function reset(){picker.value=query.value=state.value='';render()}
+ links.forEach(a=>a.addEventListener('click',()=>page(a.dataset.page)));
+ root.addEventListener('click',e=>{
+   const a=e.target.closest('[data-jump]');
+   if(!a)return;
+   e.preventDefault();reset();picker.value=a.dataset.jump;page(a.dataset.destination||'leases');location.hash='cloudnat-'+active;
+   toolbar.scrollIntoView({block:'nearest'});
+ });
+ picker.onchange=state.onchange=query.oninput=render;
+ one('[data-clear]').onclick=reset;
+ const dirty=new Set();
+ root.addEventListener('input',e=>{
+   if(e.target.form && !e.target.form.hasAttribute("data-trace") && root.contains(e.target.form)){
+     dirty.add(e.target.form);one('.cn-dirty').hidden=false;
+   }
+ });
+ root.addEventListener('submit',e=>{
+   if([...dirty].some(f=>f!==e.target)&&!confirm('其他表单有未提交的修改。继续将丢弃那些输入，确定提交吗？'))e.preventDefault();
+ });
+ const bar=one('.cn-live'),stamp=bar.querySelector('output'),interval=one('[data-interval]'),btn=one('[data-refresh]');
+ const token="";
+ let timer,loading=false,failures=0;
+ function schedule(){
+   clearTimeout(timer);
+   if(!loading && +interval.value && active==='overview' && !document.hidden && !bar.hidden)
+     timer=setTimeout(refresh,Math.min(180,+interval.value*2**Math.min(failures,4))*1000);
+ }
+ async function refresh(){
+   if(loading||document.hidden||active!=='overview'||bar.hidden)return;
+   const current=one('[data-cn-summary]');
+   if(current.contains(document.activeElement)){schedule();return}
+   loading=btn.disabled=true;
+   const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),10000);
+   btn.textContent='更新中…';
+   try{
+     const url=new URL(location.href);url.hash='';
+     const r=await fetch(url,{cache:'no-store',credentials:'same-origin',mode:'same-origin',redirect:'error',
+       signal:abort.signal,headers:{'X-CloudNAT-Overview':token}});
+     if(!r.ok)throw Error();
+     const template=document.createElement('template');
+     template.innerHTML=await r.text();
+     const next=template.content.querySelector('[data-cn-summary]');
+     if(!next||next.querySelector('script,form,iframe,object')||next.querySelectorAll('.cards article').length!==8||
+       !/^\d{2}:\d{2}:\d{2}$/.test(next.dataset.sampled))throw Error();
+     if(active!=='overview'||document.hidden||current.contains(document.activeElement))return;
+     if([...next.querySelectorAll('[data-jump]')].some(a=>!nodes.some(n=>n.dataset.node===a.dataset.jump)))throw Error();
+     current.replaceWith(next);
+     stamp.textContent='🟢 概览更新 '+next.dataset.sampled+' UTC';
+     delete stamp.dataset.error;failures=0;
+   }catch{
+     failures++;stamp.dataset.error='1';
+     stamp.textContent='⚠ 更新失败 · 保留 '+current.dataset.sampled+' UTC 的数据，请检查登录状态或重载页面';
+   }finally{
+     clearTimeout(deadline);loading=btn.disabled=false;btn.textContent='↻ 刷新概览';schedule();
+   }
+ }
+ bar.hidden=!token||!['http:','https:'].includes(location.protocol);
+ btn.onclick=refresh;interval.onchange=schedule;
+ document.addEventListener('visibilitychange',schedule);
+ const hash=()=>location.hash.replace(/^#cloudnat-/,'');
+ window.addEventListener('hashchange',()=>{if(valid(hash()))page(hash())});
+ const review=one('.cn-review');
+ if(one('[data-move-result]'))page('tasks');else if(one('[data-registration]'))page('network');else if(one('[data-trace-result]'))page('audit');else if(review){
+   picker.value=review.closest('[data-node]').dataset.node;
+   page('network');
+ }else page(hash());
+})();
+</script>
+</div>

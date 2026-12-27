@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodic ingress check for opted-in CloudNAT products
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=1min
+AccuracySec=10s
+RandomizedDelaySec=20s
+[Install]
+WantedBy=timers.target

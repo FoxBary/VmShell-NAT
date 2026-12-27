@@ -1,0 +1,19 @@
+[Unit]
+Description=Export effective CloudNAT placement for isolated inventory collection
+After=local-fs.target
+[Service]
+Type=oneshot
+User=cloudnat-control
+Group=cloudnat-readers
+UMask=0027
+Environment=CLOUDNAT_HOME=/var/lib/cloudnat
+ExecStart=/usr/bin/php /opt/cloudnat/bin/export-placement.php /var/lib/cloudnat-placement/config.json
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+InaccessiblePaths=-/etc/cloudnat-control -/etc/cloudnat-inventory
+ReadWritePaths=/var/lib/cloudnat-placement
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=20s

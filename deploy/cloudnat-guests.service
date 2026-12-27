@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh verified libvirt guest inventory and CloudNAT native bridge rules
+After=libvirtd.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/cloudnat/bin/guest_inventory.py /var/lib/cloudnat-inventory/node.json --bridge-guard --bridge-backend nft
+TimeoutStartSec=150s
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ReadWritePaths=/etc/cloudnat /run
+RestrictAddressFamilies=AF_UNIX AF_NETLINK

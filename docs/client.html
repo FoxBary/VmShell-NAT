@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudNAT · 客户演示</title><p>本地演示 · 不提交改动</p><style>
+.cn-c{--bg:#f0f5fa;--panel:white;--ink:#1a3451;--sub:#496380;--accent:#006a64;background:var(--bg);color:var(--ink);padding:16px;border-radius:16px;font:14px/1.55 system-ui;margin:12px 0}
+.cn-c header,.cn-c .cn-line,.cn-c form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.cn-c header{background:linear-gradient(110deg,#112c50,#126e77);border-radius:12px;padding:18px;color:white}
+.cn-c header b{font-size:19px}.cn-c header span{padding:4px 10px;background:#ffffff20;border-radius:20px}
+.cn-c .cn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:12px 0}
+.cn-c article,.cn-c details{border-radius:12px;padding:14px;background:var(--panel);min-width:0}
+.cn-c article{border-top:3px solid #2894ac}.cn-c article:nth-child(3n+2){border-color:#9070d8}.cn-c article:nth-child(3n){border-color:#19a185}
+.cn-c .cn-line{margin-top:8px}.cn-c samp{overflow-wrap:anywhere;font:600 14px/1.5 monospace;flex:1;min-width:120px}
+.cn-c button,.cn-c input,.cn-c select{padding:7px 10px;border:1px solid #8095ad66;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.cn-c button,.cn-c summary{cursor:pointer;color:var(--accent);font-weight:600}.cn-c form{align-items:end;justify-content:start;margin:12px 0}
+.cn-c label{color:var(--sub);font-size:13px;flex:1;min-width:100px}.cn-c input,.cn-c select{display:block;width:100%;box-sizing:border-box}
+.cn-c button[type=submit]{background:#067469;color:white}.cn-c .cn-note{color:var(--sub);font-size:13px;margin:8px 0}
+@media(prefers-color-scheme:dark){.cn-c{--bg:#102036;--panel:#1b314c;--ink:#ecf6ff;--sub:#bed3e7;--accent:#7ce6d0}}
+</style>
+<section class="cn-c">
+<header><b>CloudNAT · #1 WHMCS #101</b>
+<span>已启用 · 规则已回执</span></header>
+<article style="margin:12px 0">
+<b>📈 本月流量 · 2026-12 UTC</b>
+<div class="cn-note">等待核实网卡并采样 · 套餐额度 ∞ GiB</div>
+</article>
+<div class="cn-tiles">
+<article>🌐 公网入口<div class="cn-line"><samp>203.0.113.10</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>↗ 出口地址<div class="cn-line"><samp>203.0.113.20</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>🏠 内网地址<div class="cn-line"><samp>10.100.1.2</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>⚡ 单方向带宽<div class="cn-line"><samp>套餐不限速</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>🔑 SSH<div class="cn-line"><samp>ssh -p 3001 root@203.0.113.10</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>🔌 TCP + UDP<div class="cn-line"><samp>10000–10999</samp>
+<button type="button" data-copy>复制</button></div></article>
+<article>📦 业务端口数<div class="cn-line"><samp>1000</samp>
+<button type="button" data-copy>复制</button></div></article>
+</div>
+<details><summary>🛡️ SSH 来源白名单 · 0</summary>
+<p>最多 16 个 IPv4 或网段。保存前请包含当前出口 IP。留空允许所有符合节点策略的来源。限制同样适用于映射到 SSH 内部端口的其他入口。</p>
+<form onsubmit="return false" method="post">
+<input type="hidden" name="cn_service" value="1">
+<input type="hidden" name="cn_nonce" value="">
+<input type="hidden" name="cn_revision" value="7">
+<textarea name="cn_sources" aria-label="SSH IPv4" rows="4" style="width:100%"></textarea>
+<button type="submit">保存白名单</button>
+</form></details>
+<details open><summary>🔀 自定义转发 · 1 / 64</summary>
+<div class="cn-line"><samp>tcp/10080 → 80</samp>
+<button type="button" data-edit="tcp/10080" data-value="80">编辑</button>
+<button type="button" data-edit="tcp/10080" data-value="">恢复同端口</button></div>
+<form onsubmit="return false" method="post" autocomplete="off">
+<input type="hidden" name="cn_service" value="1">
+<input type="hidden" name="cn_nonce" value="">
+<input type="hidden" name="cn_revision" value="7">
+<label>协议<select name="cn_protocol"><option>tcp</option><option>udp</option></select></label>
+<label>公网端口<input required type="number" min="10000" max="10999" name="cn_src"></label>
+<label>内部端口<input type="number" min="1" max="65535" name="cn_dst"></label>
+<label><input type="checkbox" name="cn_close" value="1" > 关闭公网端口</label>
+<button type="submit">保存</button>
+</form>
+<div class="cn-note">内部端口留空后保存，恢复同端口转发。该操作不会关闭端口。</div>
+<details >
+<summary>📋 批量编辑</summary>
+<p>每行一条，使用 off 关闭，使用 - 恢复同端口转发。未列出的规则保持不变。</p>
+<form onsubmit="return false" method="post">
+<input type="hidden" name="cn_service" value="1">
+<input type="hidden" name="cn_nonce" value="">
+<input type="hidden" name="cn_revision" value="7">
+<textarea name="cn_lines" required maxlength="4096" aria-label="TCP / UDP" style="width:100%;font-family:monospace" rows="5" placeholder="tcp 10000 443&#10;udp 10000 -">tcp 10080 80</textarea>
+<button type="submit" name="cn_batch" value="preview">预览变更</button>
+</form>
+</details>
+</details>
+<details><summary>📖 连接指南</summary>
+<p>使用公网入口和专用 SSH 端口登录。其他服务需监听对应内部端口，并在虚拟机防火墙中放行。</p>
+<button type="button" data-export>下载连接信息</button>
+</details>
+<script>
+(()=>{
+ const root=document.currentScript.parentElement;
+ const closePort=root.querySelector('[name=cn_close]');
+ if(closePort)closePort.addEventListener('change',()=>{
+    closePort.form.elements.cn_dst.disabled=closePort.checked;
+ });
+ root.querySelector('[name=cn_lines]')?.addEventListener('input',()=>{
+   const commit=root.querySelector('[name=cn_batch][value=commit]');
+   if(commit)commit.disabled=true;
+ });
+ root.addEventListener('click',async e=>{
+   const b=e.target.closest('button');
+   if(!b)return;
+   if(b.hasAttribute('data-copy')){
+     const text=b.previousElementSibling.textContent;
+     try{await navigator.clipboard.writeText(text);b.textContent='✓'}
+     catch{window.prompt('复制',text)}
+   }else if(b.dataset.edit){
+     const form=root.querySelector('[name=cn_src]').form, [type,port]=b.dataset.edit.split('/');
+     form.elements.cn_protocol.value=type;
+     form.elements.cn_src.value=port;
+     form.elements.cn_dst.value=b.dataset.value==='off'?'':b.dataset.value;
+     if(form.elements.cn_close.disabled && b.dataset.value==='off'){
+       form.elements.cn_dst.focus();
+       form.elements.cn_dst.required=true;
+       return;
+     }
+     form.elements.cn_dst.required=false;
+     form.elements.cn_close.checked=b.dataset.value==='off';
+     form.elements.cn_dst.disabled=form.elements.cn_close.checked;
+     (form.elements.cn_close.checked?form.elements.cn_close:form.elements.cn_dst).focus();
+   }else if(b.hasAttribute('data-export')){
+     const a=document.createElement('a');
+     const data=Array.from(root.querySelectorAll('.cn-tiles article'),x=>x.firstChild.textContent+' '+x.querySelector('samp').textContent);
+     a.download='CloudNAT-1.txt';
+     a.href=URL.createObjectURL(new Blob([data.join('\n')],{type:'text/plain'}));
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   }
+ });
+})();
+</script>
+</section>

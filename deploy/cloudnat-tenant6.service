@@ -1,0 +1,16 @@
+[Unit]
+Description=Verify and configure CloudNAT tenant IPv6
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I /opt/cloudnat/deploy/guest6.py /etc/cloudnat/tenant6.json --apply
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_NETLINK AF_UNIX AF_INET6 AF_INET
+[Install]
+WantedBy=multi-user.target

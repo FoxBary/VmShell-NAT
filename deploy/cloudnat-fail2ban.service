@@ -1,0 +1,15 @@
+[Unit]
+Description=Mirror local Fail2ban to CloudNAT SSH ingress
+After=fail2ban.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/cloudnat/bin/fail2ban_sync.py --apply
+TimeoutStartSec=30
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+UMask=0077

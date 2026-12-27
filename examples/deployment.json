@@ -1,0 +1,21 @@
+{
+  "cn01": {
+    "isolateGateway": true,
+    "isolateIdentityConflict": false,
+    "gatewayDNS": false,
+    "gatewayNTP": false,
+    "maxNewTCP": 0,
+    "wan": "eth0",
+    "lan": "vmbr1",
+    "url": "https://sync.example.invalid/sync",
+    "ca": "/etc/cloudnat/ca.pem",
+    "cert": "/etc/cloudnat/client.pem",
+    "key": "/etc/cloudnat/client.key",
+    "interval": 60,
+    "jitter": 5,
+    "bootDelay": 15,
+    "timeout": 15,
+    "maxAge": 180,
+    "clockSkew": 15
+  }
+}

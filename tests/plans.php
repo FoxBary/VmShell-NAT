@@ -1,0 +1,41 @@
+<?php
+require __DIR__.'/../modules/addons/vmshell_nat/src/bootstrap.php';
+function verifyPlan($ok){if (!$ok) throw new Exception('plan assertion');}
+function rejectsPlan($fn){try {$fn();}catch(RuntimeException $e){return;}throw new Exception('expected rejection');}
+$home=CloudNAT\home();
+$nodes=json_decode(file_get_contents($home.'/config.json'),true)['nodes'];
+$nodes['cn01']['products']=[101,102];
+$p=new CloudNAT\Pool($home.'/plans.db',$nodes);
+$basic=['name'=>'Basic','maps'=>1,'ports'=>200,'ipv6'=>1,'limit'=>1];
+$pro=['name'=>'Pro','maps'=>10,'ports'=>500,'ipv6'=>2,'limit'=>12];
+$p->configureIPv6('cn01',1,0,'2001:db8::1 2001:db8::2 2001:db8::3',1);
+$p->savePlan('cn01',101,2,$basic,1);
+rejectsPlan(fn()=>$p->savePlan('cn01',102,2,$pro,1));
+rejectsPlan(fn()=>$p->savePlan('cn01',102,3,['ports'=>1001]+$pro,1));
+$p->savePlan('cn01',102,3,$pro,1);
+verifyPlan($p->inventory()['cn01']['free']===2);
+$a=$p->provision(7,101,1,5,'10.100.1.2');
+verifyPlan($a['last']===10199);
+rejectsPlan(fn()=>$p->provision(7,102,1,5,'10.100.1.2'));
+rejectsPlan(fn()=>$p->provision(7,101,2,6,'10.100.1.3'));
+$b=$p->provision(7,102,2,6,'10.100.1.3');
+verifyPlan($b['first']===11000 && $b['last']===11499 && count($p->addresses(2,6))===2);
+verifyPlan($p->inventory()['cn01']['free']===0);
+verifyPlan(in_array('IPv6 不足',$p->inventory()['cn01']['plans'][102]['constraints'],true));
+$p->map(1,5,'tcp',10199,80);
+rejectsPlan(fn()=>$p->map(1,5,'udp',10000,53));
+rejectsPlan(fn()=>$p->map(2,6,'tcp',11500,22));
+$p->resetPlan('cn01',101,$p->syncState('cn01')['revision'],1);
+verifyPlan($p->allowance(1,'cn01')===1 && $p->planFor('cn01',101)['ports']===1000);
+verifyPlan(array_column($p->snapshot('cn01')['leases'],'ports')===[200,500]);
+echo "PASS · mixed plans, shared IPv6 stock, frozen entitlement, sales cap, boundary enforcement\n";
+$nodes['cn02']=['server'=>8,'ingress'=>'203.0.113.11','egress'=>'203.0.113.22','subnet'=>'10.100.2.0/24','reserved'=>[3001,11001]]+$nodes['cn01'];
+$p=new CloudNAT\Pool($home.'/planner.db',$nodes);
+$stock=$p->inventory();
+verifyPlan($stock['cn01']['free']===50 && $stock['cn02']['free']===48);
+$next=$stock['cn02']['plans'][101]['next'];
+verifyPlan($next['ssh']===3003 && $next['last']-$next['first']===999);
+$lease=$p->provision(8,101,55,8,'10.100.2.2');
+foreach (['ssh','first','last'] as $k) verifyPlan($lease[$k]===$next[$k]);
+verifyPlan($p->inventory()['cn02']['plans'][102]['next']['ssh']===3004);
+echo "PASS · multi-node next allocation, reserved SSH and business ports, shared stock\n";

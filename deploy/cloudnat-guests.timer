@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh CloudNAT guest identities and bridge isolation
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=30s
+RandomizedDelaySec=5s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

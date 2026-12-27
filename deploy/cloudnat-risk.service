@@ -1,0 +1,19 @@
+[Unit]
+Description=Refresh vetted CloudNAT IPv4 and IPv6 endpoint rules
+After=network-online.target
+[Service]
+Type=oneshot
+User=cloudnat-control
+Group=cloudnat-readers
+UMask=0027
+Environment=CLOUDNAT_HOME=/var/lib/cloudnat
+ExecStart=/usr/bin/php /opt/cloudnat/bin/risk-refresh.php
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+InaccessiblePaths=-/etc/cloudnat-control -/etc/cloudnat-inventory
+ReadWritePaths=/var/lib/cloudnat
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TimeoutStartSec=50s

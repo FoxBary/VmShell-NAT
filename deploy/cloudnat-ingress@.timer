@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodic ingress check for CloudNAT service %i
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=10s
+RandomizedDelaySec=20s
+[Install]
+WantedBy=timers.target

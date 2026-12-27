@@ -1,0 +1,101 @@
+<?php
+define('WHMCS',true);
+require __DIR__.'/../modules/addons/vmshell_nat/vmshell_nat.php';
+use function CloudNAT\{pool,home};
+function ensureReg($ok){if(!$ok)throw new Exception('registration failed at '.debug_backtrace()[0]['line']);}
+function deniedReg($call){try{$call();}catch(RuntimeException $e){return;}throw new Exception('Expected rejection');}
+function postReg($post){$_POST=$post;ob_start();vmshell_nat_output([]);return ob_get_clean();}
+$home=home().'/registration';
+mkdir($home,0700);
+putenv("CLOUDNAT_HOME=$home");
+putenv("CLOUDNAT_ADMIN_ACCESS=$home/access.json");
+file_put_contents("$home/access.json",'{"1":"owner","2":"viewer"}');
+copy(__DIR__.'/../examples/config.json',"$home/config.json");
+$n=json_decode(file_get_contents("$home/config.json"),true)['nodes'];
+$d=json_decode(file_get_contents(__DIR__.'/../examples/deployment.json'),true);
+$d['cn02']=$d['cn01'];
+$d['cn02']['enroll']=['server'=>8,'products'=>[102],'subnet'=>'10.101.1.0/24','ingress'=>'203.0.113.11','egress'=>'203.0.113.21','slotEgress'=>['203.0.113.25']];
+file_put_contents("$home/deployment.json",json_encode($d));
+$layout=['start'=>10000,'sshStart'=>3001,'slots'=>50,'size'=>1000,'reserved'=>'3001,12001','quarantineHours'=>72];
+$stale=new CloudNAT\Pool("$home/leases.sqlite",$n,$d);
+$checked=new CloudNAT\Pool("$home/checked.sqlite",$n,$d,"$home/inventory.json");
+deniedReg(fn()=>$checked->registration('cn02',$layout));
+$proof="$home/preflight-cn02.json";
+$doc=['generated'=>time(),'services'=>[],'issues'=>[],'guestCounts'=>['cn02'=>0],
+    'placementDigest'=>CloudNAT\PlacementConfig::digest($n+['cn02'=>$d['cn02']['enroll']])];
+file_put_contents($proof,json_encode($doc));
+chmod($proof,0640);
+$proposal=$checked->registration('cn02',$layout);
+file_put_contents($proof,json_encode(['generated'=>time()-190]+$doc));
+deniedReg(fn()=>$checked->registerNode($proposal,1));
+ensureReg(!isset($checked->nodes()['cn02']));
+ensureReg($proposal['layout']['slotEgress']===['203.0.113.25']);
+$draft=$stale->registration('cn02',$layout);
+ensureReg($draft['capacity']===48);
+deniedReg(fn()=>$stale->registration('cn02',['slots'=>60]+$layout));
+deniedReg(fn()=>$stale->registration('cn01',$layout));
+$_SESSION=['adminid'=>2,'cn_admin_token'=>'test'];
+$form=['cn_action'=>'register-preview','cn_admin_token'=>'test','cn_policy'=>'cn02','layout'=>$layout];
+ensureReg(str_contains(postReg($form),'无此操作权限'));
+$_SESSION['adminid']=1;
+ensureReg(str_contains(postReg($form),'可用 48 组'));
+$commit=['cn_action'=>'register','cn_ticket'=>$_SESSION['cn_registration'][0]]+$form;
+ensureReg(str_contains(postReg(['cn_ticket'=>'bad']+$commit),'登记预览已失效'));
+ensureReg(str_contains(postReg($commit),'节点已登记'));
+ensureReg(!str_contains(postReg($commit),'节点已登记'));
+deniedReg(fn()=>$stale->registerNode($draft,1));
+$p=new CloudNAT\Pool("$home/leases.sqlite",$n,$d);
+ensureReg($p->inventory()['cn02']['free']===0 && $p->inventory()['cn01']['free']===50);
+deniedReg(fn()=>$p->provision(8,102,1,9,'10.101.1.8'));
+$m=$p->maintenance('cn02');
+deniedReg(fn()=>$p->setMaintenance('cn02',$m['id'],false,'test',1));
+$s=$p->snapshot('cn02');
+$p->acknowledge('cn02',$s['revision'],$s['digest'],true);
+$p->setMaintenance('cn02',$m['id'],false,'verified',1);
+ensureReg($p->provision(8,102,1,9,'10.101.1.8')['ssh']===3002);
+exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__DIR__.'/../bin/export-placement.php'),$output,$rc);
+ensureReg($rc===0 && json_decode(implode("\n",$output),true)['nodes']['cn02']['server']===8);
+echo "PASS · node registration, preview, rights, replay, maintenance, receipt, placement export\n";
+
+$prior=['generated'=>time(),'placementDigest'=>CloudNAT\PlacementConfig::digest($n),
+    'guestCounts'=>['cn01'=>1],'issues'=>[],'services'=>[11=>['node'=>'cn01','server'=>7,
+        'product'=>101,'owner'=>42,'ip'=>'10.100.1.11','vmid'=>'kvm11']]];
+$publish=function($data)use($home){
+    file_put_contents("$home/inventory.json",json_encode($data));
+    chmod("$home/inventory.json",0640);
+};
+$publish($prior);
+file_put_contents($proof,json_encode($doc));
+$checked->registerNode($proposal,1);
+$checked=new CloudNAT\Pool("$home/checked.sqlite",$n,$d,"$home/inventory.json");
+$existing=fn()=>$checked->provision(7,101,11,42,'10.100.1.11');
+ensureReg($existing()['ssh']===3001);
+$checked->inspectHealth();
+$release=fn()=>$checked->setMaintenance('cn02',$checked->maintenance('cn02')['id'],false,'verified',1);
+$shot=$checked->snapshot('cn02');
+$checked->acknowledge('cn02',$shot['revision'],$shot['digest'],true);
+deniedReg($release);
+$publish(['extra'=>1]+$prior);
+deniedReg($existing);
+$publish($prior);
+ensureReg($existing()['ssh']===3001);
+$next=$prior;
+$next['placementDigest']=$doc['placementDigest'];
+$next['guestCounts']['cn02']=0;
+$publish($next);
+$checked->inspectHealth();
+$publish($prior);
+deniedReg($existing);
+$publish($next);
+$release();
+ensureReg($existing()['ssh']===3001);
+echo "PASS · registration handoff, exact previous inventory, strict activation and replay rejection\n";
+$missing=new CloudNAT\Pool("$home/checked.sqlite",$n,$d);
+deniedReg(fn()=>$missing->provision(8,102,12,43,'10.101.1.12'));
+deniedReg(fn()=>$missing->map(11,42,'tcp',10001,443));
+$missing->inspectHealth();
+ensureReg(count(array_filter($missing->alerts('cn01'),fn($a)=>$a['detail']==='Missing CLOUDNAT_INVENTORY'))===1);
+$missing->change(11,42,'suspended');
+deniedReg(fn()=>$missing->change(11,42,'active'));
+ensureReg($checked->change(11,42,'active')['ssh']===3001);
+echo "PASS · required inventory remains enforced when a worker loses its environment\n";

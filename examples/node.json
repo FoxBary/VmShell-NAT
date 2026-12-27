@@ -1,0 +1,1 @@
+{"node":"cn01","publicKey":"REPLACE_WITH_INIT_OUTPUT","wan":"eth0","lan":"vmbr1","ingress":"203.0.113.10","egress":"203.0.113.20","subnet":"10.100.1.0/24","start":10000,"size":1000,"slots":50,"sshStart":3001,"reserved":[]}

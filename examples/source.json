@@ -1,0 +1,6 @@
+{
+  "database":{"dsn":"mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=whmcs;charset=utf8mb4","user":"cloudnat_readonly","password":"REPLACE"},
+  "masters":{"7":{"url":"https://solus.example.invalid:5656/api/admin/command.php","id":"REPLACE","key":"REPLACE"}},
+  "nodes":{"cn01":13},
+  "fields":{"101":54}
+}

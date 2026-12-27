@@ -1,0 +1,19 @@
+[Unit]
+Description=CloudNAT encrypted snapshot and restore verification
+After=local-fs.target
+[Service]
+Type=oneshot
+User=cloudnat-backup
+Group=cloudnat-backup
+EnvironmentFile=/etc/cloudnat-backup/backup.env
+ExecStart=/usr/bin/php /opt/cloudnat/bin/backup.php create
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/var/backups/cloudnat /var/lib/cloudnat
+InaccessiblePaths=-/etc/cloudnat-control
+TimeoutStartSec=30min

@@ -1,0 +1,13 @@
+.DS_Store
+/var/
+*.sqlite*
+*.key
+*.pem
+*.env
+/agent/cloudnat
+*.cnb
+/.cn-*/
+__pycache__/
+*.pyc
+/*.zip
+/*.zip.sha256

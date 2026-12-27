@@ -1,0 +1,21 @@
+[Unit]
+Description=Refresh trusted CloudNAT SolusVM inventory
+Requires=cloudnat-placement.service
+After=network-online.target cloudnat-placement.service
+[Service]
+Type=oneshot
+User=cloudnat-inventory
+Group=cloudnat-readers
+UMask=0027
+Environment=CLOUDNAT_HOME=/var/lib/cloudnat-placement
+Environment=CLOUDNAT_SOURCE=/etc/cloudnat-inventory/source.json
+Environment=CLOUDNAT_INVENTORY=/var/lib/cloudnat-inventory/inventory.json
+ExecStart=/usr/bin/php /opt/cloudnat/bin/refresh-inventory.php
+TimeoutStartSec=125
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/cloudnat-inventory
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

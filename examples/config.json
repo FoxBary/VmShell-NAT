@@ -1,0 +1,9 @@
+{
+  "nodes": {
+    "cn01": {
+      "server": 7, "products": [101], "ingress": "203.0.113.10", "egress": "203.0.113.20",
+      "subnet": "10.100.1.0/24", "sshStart": 3001, "start": 10000, "size": 1000, "slots": 50,
+      "reserved": [], "quarantineHours": 72
+    }
+  }
+}

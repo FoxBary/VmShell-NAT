@@ -1,0 +1,7 @@
+{
+  "cn01": {
+    "enabled": false,
+    "protect": "192.0.2.20/32",
+    "domains": {"pool.example.invalid": "203.0.113.0/24"}
+  }
+}
