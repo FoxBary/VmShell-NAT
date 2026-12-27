@@ -1,4 +1,4 @@
-# VmShell-NAT · CloudNAT 0.9.36
+# VmShell-NAT · CloudNAT 0.9.37
 
 [MIT License](LICENSE) · [验收报告](ACCEPTANCE-0.9.36.md) · [模块源码](modules/addons/vmshell_nat) · [Linux 代理](agent)
 
@@ -7,6 +7,19 @@
 当前为开发版，已完成隔离 Linux 实验。生产使用前请在独立测试站验证订单、虚拟机和网络配置。请勿在公开 Issue 中上传密码、私钥或真实客户资料。
 
 独立编写的 WHMCS 附加模块和 Go 节点规则生成器。没有内置授权回调、生产凭据或旧模块代码。尚未上线。
+
+## 一键安装 Linux NAT 节点 · v0.9.37
+
+在独立 Linux 测试网关以 root 运行，需要 Bash、curl、有效 CA 和 systemd。支持 x86_64 与 ARM64。安装器通过 GitHub HTTPS 下载固定版本，验证内置 SHA-256 后安装代理、许可证和 systemd 服务及定时器。可先[阅读安装脚本](install.sh)。
+
+```bash
+( f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -q -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/FoxBary/VmShell-NAT/v0.9.37/install.sh -o "$f" && bash "$f" --with-deps )
+```
+
+- 默认只安装，保留已有配置，不启动转发。可省略 `--with-deps` 跳过 apt 或 dnf 安装依赖。系统软件包可能触发服务操作，请先在专用网关测试。内容不同的既有安装会中止，不覆盖。
+- **一条命令完成安装并启动**：先按下文通过控制端 `php bin/bundle.php cn01 新目录` 生成节点专用 node.json 和 link.json，连同该节点的 CA、客户端证书及私钥部署至 /etc/cloudnat/，文件归 root 所有，私钥权限 0600。确认专用 LAN 的网关为子网首个主机地址、入口及出口 IPv4 在 WAN 上、已启用 IPv4 转发。将上方命令末尾的 `--with-deps` 改为 `--with-deps --enable`。不要把任何私钥或真实配置提交至 GitHub。
+- 启动前验证 mTLS、签名策略及 nft 语法。首次同步成功才启用每 60 秒同步的定时器。首次应用可能改变转发，回执若失败需核对现场规则。使用 `systemctl status cloudnat-agent.timer` 和 `journalctl -u cloudnat-agent.service -n 30` 查看结果。停用定时器不会清空已应用的规则。
+- 使用默认服务时序，连接超时不超过 15 秒。自定义时序、网桥隔离、IPv6、Fail2ban 和离线恢复按下文单独配置。脚本不安装 WHMCS、SolusVM，不创建虚拟机或替换现有网络。仅下载校验可运行 `bash install.sh --verify amd64` 或 `bash install.sh --verify arm64`。
 
 ## 本地验证
 

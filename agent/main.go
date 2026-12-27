@@ -249,7 +249,11 @@ func run() error {
 	lab := flag.Bool("lab-iptables", false, "print disposable namespace fixture only")
 	probe := flag.Bool("probe-egress", false, "read-only HTTPS outlet checks")
 	inventory := flag.Bool("inventory", false, "fetch signed node inventory only")
+	preview := flag.Bool("preview-pull", false, "verify remote policy and print nft rules without applying or acknowledging")
 	flag.Parse()
+	if *preview && (*pull == "" || *apply || *lab || *restore || *probe || *inventory || flag.NArg() != 0) {
+		return errors.New("preview requires -pull only")
+	}
 	if *lab && (*apply || *pull != "") {
 		return errors.New("lab output cannot be applied by agent")
 	}
@@ -259,6 +263,14 @@ func run() error {
 	}
 	var c Config
 	if err = decode(data, &c); err != nil {
+		return err
+	}
+	if *preview {
+		rules, err := previewPull(c, *pull)
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Print(rules)
 		return err
 	}
 	if *inventory {

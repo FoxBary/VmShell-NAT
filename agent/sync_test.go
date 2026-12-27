@@ -25,6 +25,9 @@ func TestLocalTLS(t *testing.T) {
 	}
 	read("node.json", &c)
 	read("link.json", &l)
+	if rules, err := previewPull(c, home+"/link.json"); err != nil || len(rules) == 0 {
+		t.Fatal("empty preview", err)
+	}
 	target := t.TempDir()
 	if e := fetchGuests(c, l, target); e != nil {
 		t.Fatal(e)

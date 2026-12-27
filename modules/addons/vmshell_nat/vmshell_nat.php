@@ -6,7 +6,7 @@ use function CloudNAT\{pool,esc};
 
 function vmshell_nat_config() {
     return ['name'=>'VmShell CloudNAT','description'=>'Dual-IP NAT · Port pools and service lifecycle',
-        'version'=>'0.9.36','author'=>'VmShell INC','language'=>'english'];
+        'version'=>'0.9.37','author'=>'VmShell INC','language'=>'english'];
 }
 function vmshell_nat_activate() {
     try { pool(); return ['status'=>'success','description'=>'CloudNAT ready']; }

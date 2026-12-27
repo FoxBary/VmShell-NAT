@@ -96,6 +96,7 @@ examples/link.json
 examples/node.json
 examples/source.json
 examples/tenant6.json
+install.sh
 modules/addons/vmshell_nat/hooks.php
 modules/addons/vmshell_nat/src/AdminAccess.php
 modules/addons/vmshell_nat/src/Billing.php
@@ -162,6 +163,7 @@ tests/guest_inventory.py
 tests/hooks.php
 tests/ingress.php
 tests/inlets.php
+tests/installer.py
 tests/inventory.php
 tests/ipv6.php
 tests/jobs.php

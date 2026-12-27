@@ -3,8 +3,8 @@ from pathlib import Path
 import hashlib, re, zipfile, tempfile
 ROOT = Path(__file__).resolve().parents[1]
 DIRS = 'agent bin control deploy docs examples modules tests'.split()
-BASE = {'LICENSE','ACCEPTANCE-0.9.36.md','README.md', '.gitignore', 'release-files.txt'}
-VERSION = '0.9.36'
+BASE = {'install.sh','LICENSE','ACCEPTANCE-0.9.36.md','README.md', '.gitignore', 'release-files.txt'}
+VERSION = '0.9.37'
 NAME = 'VmShell-CloudNAT-' + VERSION + '-src.zip'
 
 def inventory(root):

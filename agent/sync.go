@@ -22,7 +22,7 @@ type Link struct {
 	Timeout            int
 }
 
-const agentVersion = "0.9.36"
+const agentVersion = "0.9.37"
 
 type checkpoint struct {
 	Revision int64
@@ -139,11 +139,7 @@ func syncChecked(c Config, l Link, dir string, apply func(string) error, read fu
 	}
 	defer client.CloseIdleConnections()
 	post := func(msg map[string]any) ([]byte, error) { return postSync(client, l, msg) }
-	raw, e := post(map[string]any{"action": "pull", "node": c.Node})
-	if e != nil {
-		return e
-	}
-	snap, e := verify(c, raw, time.Now().Unix())
+	snap, raw, e := fetchPolicy(c, l, client)
 	if e != nil {
 		return e
 	}
@@ -228,4 +224,37 @@ func postSync(client *http.Client, l Link, msg map[string]any) ([]byte, error) {
 		return nil, errors.New("oversized response")
 	}
 	return raw, e
+}
+
+func fetchPolicy(c Config, l Link, client *http.Client) (Snapshot, []byte, error) {
+	raw, e := postSync(client, l, map[string]any{"action": "pull", "node": c.Node})
+	if e != nil {
+		return Snapshot{}, nil, e
+	}
+	snap, e := verify(c, raw, time.Now().Unix())
+	if e != nil {
+		return Snapshot{}, nil, e
+	}
+
+	return snap, raw, nil
+}
+func previewPull(c Config, path string) (string, error) {
+	data, e := os.ReadFile(path)
+	if e != nil {
+		return "", e
+	}
+	var l Link
+	if e = decode(data, &l); e != nil {
+		return "", e
+	}
+	client, e := makeClient(l)
+	if e != nil {
+		return "", e
+	}
+	defer client.CloseIdleConnections()
+	snap, _, e := fetchPolicy(c, l, client)
+	if e != nil {
+		return "", e
+	}
+	return render(c, snap)
 }
